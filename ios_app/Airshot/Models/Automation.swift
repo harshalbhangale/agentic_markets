@@ -2,26 +2,33 @@ import Foundation
 
 struct Automation: Codable, Identifiable {
     let id: UUID
-    let userId: UUID
-    let screenshotId: UUID
+    /// Privy user id (string), not a UUID.
+    let userId: String?
+    let screenshotId: UUID?
     let type: String
     var status: String
-    let config: [String: AnyCodable]?
+    var config: [String: AnyCodable]?
     let lastCheckedAt: Date?
     let triggeredAt: Date?
     let triggerData: [String: AnyCodable]?
     let expiresAt: Date?
     let createdAt: Date
+    /// Returned by GET /v1/automations.
+    var screenshotTitle: String? = nil
+    /// Returned by GET /v1/automations.
+    var screenshotCategory: String? = nil
 
-    enum CodingKeys: String, CodingKey {
-        case id
-        case userId = "user_id"
-        case screenshotId = "screenshot_id"
-        case type, status, config
-        case lastCheckedAt = "last_checked_at"
-        case triggeredAt = "triggered_at"
-        case triggerData = "trigger_data"
-        case expiresAt = "expires_at"
-        case createdAt = "created_at"
-    }
+    // No explicit CodingKeys: BackendClient's decoder uses .convertFromSnakeCase,
+    // which already maps snake_case JSON keys (user_id, screenshot_id, ...) to these property names.
+}
+
+/// Body for PATCH /v1/automations/{id}. Nil fields are omitted from the JSON.
+struct AutomationPatch: Encodable {
+    var status: String? = nil
+    var config: [String: AnyCodable]? = nil
+}
+
+/// Response of GET /v1/automations.
+struct AutomationsResponse: Decodable {
+    let automations: [Automation]
 }

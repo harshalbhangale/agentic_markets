@@ -2,8 +2,10 @@ import Foundation
 
 struct Screenshot: Codable, Identifiable {
     let id: UUID
-    let userId: UUID
-    let imagePath: String
+    // Privy user id (a string, not a UUID). The list endpoint omits it.
+    let userId: String?
+    // Storage path. The list endpoint omits it; use `id` with StorageImage instead.
+    let imagePath: String?
     let sourceApp: String?
     let capturedAt: Date?
     let processedAt: Date?
@@ -15,18 +17,6 @@ struct Screenshot: Codable, Identifiable {
     let sourceUrl: String?
     let createdAt: Date?
 
-    enum CodingKeys: String, CodingKey {
-        case id
-        case userId = "user_id"
-        case imagePath = "image_path"
-        case sourceApp = "source_app"
-        case capturedAt = "captured_at"
-        case processedAt = "processed_at"
-        case status, category, title, summary
-        case extractedData = "extracted_data"
-        case sourceUrl = "source_url"
-        case createdAt = "created_at"
-    }
 }
 
 // Flexible JSON value wrapper for extracted_data
