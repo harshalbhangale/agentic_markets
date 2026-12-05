@@ -1,0 +1,674 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F1000001 /* AirshotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000001; };
+		F1000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000002; };
+		F1000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F2000003; };
+		F1000004 /* AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000004; };
+		F1000005 /* AppTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000005; };
+		F1000006 /* AppSpacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000006; };
+		F1000007 /* GlassCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000007; };
+		F1000008 /* ShimmerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000008; };
+		F1000009 /* CategoryBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000009; };
+		F1000010 /* ThinkingOrb.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000010; };
+		F1000011 /* Screenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000011; };
+		F1000012 /* Automation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000012; };
+		F1000013 /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000013; };
+		F1000014 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000014; };
+		F1000015 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000015; };
+		F10000B1 /* DemoDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000B1; };
+		F1000016 /* SupabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000016; };
+		F1000017 /* ScreenshotMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000017; };
+		F1000018 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000018; };
+		F1000019 /* FeedViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000019; };
+		F1000020 /* FilterChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000020; };
+		F1000021 /* ScreenshotCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000021; };
+		F1000022 /* DetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000022; };
+		F1000023 /* ActionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000023; };
+		F1000024 /* ExtractedDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000024; };
+		F1000030 /* AutomationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000030; };
+		F1000031 /* AutomationsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000031; };
+		F1000032 /* CollectionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000032; };
+		F1000033 /* CollectionsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000033; };
+		F1000034 /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000034; };
+		F1000035 /* AskViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000035; };
+		F1000036 /* AuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000036; };
+		F1000037 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000037; };
+		F1000040 /* GlassModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000040; };
+		F1000041 /* StorageImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000041; };
+		F1000050 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2000050; };
+		F1000100 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = F5000100; };
+		F1000200 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = F5000200; };
+		36B89C06E66541A28B0BBC9D /* DemoThumbnail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */; };
+		FA000001 /* WeeklyDigestCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100001; };
+		FA000002 /* AISuggestionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100002; };
+		FA000003 /* CollectionInsightCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100003; };
+		FA000004 /* WeeklyDigestSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100004; };
+		FA000005 /* CollectionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA100005; };
+		FB100001 /* AutomationConfigBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB200001; };
+		FF100001 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF200001; };
+		FF100002 /* ContactsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF200002; };
+		FC100001 /* AutomationToastBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC200001; };
+		0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 329c787b6c4345119afd6bf2; };
+		1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 430d898c7d5456220bgf7cg3; };		5E36C2C3B5AA4886B96A0976 /* FlightStatusConfigView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A041B4BED14E328ED8618E; };
+		D71DB18A19834616B4FEADB0 /* AutomationDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A8ECC3EB37468D9F6A02D2; };
+		C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73BAAC54782447083BD7FAB; };		1F9B4A2C95CD44159DEC642F /* AutomationDetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28334A7C46694CEFA846254F; };		77813853C3C04DBABF727388 /* MasonryGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 101F2E9F43EF4678B5D2AF71; };
+		FD100001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD200001; };
+		FD100002 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD200002; };
+		FE100001 /* ActionComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE200001; };
+		FE100002 /* ActionAgentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE200002; };
+		FE100003 /* ActionResultSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE200003; };
+		A2221883000744909564333E /* ComponentRendererView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFFA939DE134B40BF331CCF; };
+		4B875C8407164302952603D4 /* PriceChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF41540940324E9398803C1C; };
+		7A004514B63B4DF498858388 /* ImageCarouselView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 307870F7F0D041BF9F9DF491; };
+		FE48195DCB444133B7CE7828 /* ProgressGaugeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6419353856F4116964DF209; };
+		AEB7627252B944FAA26C5828 /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3636F619C934AAA84B45342; };
+
+
+
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F2000001 /* AirshotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirshotApp.swift; sourceTree = "<group>"; };
+		F2000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F2000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F2000004 /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
+		F2000005 /* AppTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTypography.swift; sourceTree = "<group>"; };
+		F2000006 /* AppSpacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSpacing.swift; sourceTree = "<group>"; };
+		F2000007 /* GlassCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassCard.swift; sourceTree = "<group>"; };
+		F2000008 /* ShimmerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShimmerView.swift; sourceTree = "<group>"; };
+		F2000009 /* CategoryBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryBadge.swift; sourceTree = "<group>"; };
+		F2000010 /* ThinkingOrb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkingOrb.swift; sourceTree = "<group>"; };
+		F2000011 /* Screenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screenshot.swift; sourceTree = "<group>"; };
+		F2000012 /* Automation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Automation.swift; sourceTree = "<group>"; };
+		F2000013 /* Collection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Collection.swift; sourceTree = "<group>"; };
+		F2000014 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
+		F2000015 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		F20000B1 /* DemoDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDataProvider.swift; sourceTree = "<group>"; };
+		F2000016 /* SupabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseManager.swift; sourceTree = "<group>"; };
+		F2000017 /* ScreenshotMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotMonitor.swift; sourceTree = "<group>"; };
+		F2000018 /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		F2000019 /* FeedViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedViewModel.swift; sourceTree = "<group>"; };
+		F2000020 /* FilterChips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterChips.swift; sourceTree = "<group>"; };
+		F2000021 /* ScreenshotCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotCard.swift; sourceTree = "<group>"; };
+		F2000022 /* DetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailSheet.swift; sourceTree = "<group>"; };
+		F2000023 /* ActionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionRow.swift; sourceTree = "<group>"; };
+		F2000024 /* ExtractedDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtractedDataView.swift; sourceTree = "<group>"; };
+		F2000025 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F2000030 /* AutomationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationsView.swift; sourceTree = "<group>"; };
+		F2000031 /* AutomationsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationsViewModel.swift; sourceTree = "<group>"; };
+		F2000032 /* CollectionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsView.swift; sourceTree = "<group>"; };
+		F2000033 /* CollectionsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionsViewModel.swift; sourceTree = "<group>"; };
+		F2000034 /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
+		F2000035 /* AskViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskViewModel.swift; sourceTree = "<group>"; };
+		F2000036 /* AuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthView.swift; sourceTree = "<group>"; };
+		F2000037 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
+		F2000040 /* GlassModifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassModifiers.swift; sourceTree = "<group>"; };
+		F2000041 /* StorageImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageImage.swift; sourceTree = "<group>"; };
+		F2000050 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		F2000099 /* Airshot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Airshot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoThumbnail.swift; sourceTree = "<group>"; };
+		FA100001 /* WeeklyDigestCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyDigestCard.swift; sourceTree = "<group>"; };
+		FA100002 /* AISuggestionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AISuggestionCard.swift; sourceTree = "<group>"; };
+		FA100003 /* CollectionInsightCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionInsightCard.swift; sourceTree = "<group>"; };
+		FA100004 /* WeeklyDigestSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyDigestSheet.swift; sourceTree = "<group>"; };
+		FA100005 /* CollectionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionDetailView.swift; sourceTree = "<group>"; };
+		FB200001 /* AutomationConfigBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationConfigBuilder.swift; sourceTree = "<group>"; };
+		FF200001 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarService.swift; sourceTree = "<group>"; };
+		FF200002 /* ContactsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsService.swift; sourceTree = "<group>"; };
+		FC200001 /* AutomationToastBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationToastBanner.swift; sourceTree = "<group>"; };
+		329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceWatchConfigView.swift; sourceTree = "<group>"; };
+		430d898c7d5456220bgf7cg3 /* RestockConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestockConfigView.swift; sourceTree = "<group>"; };		00A041B4BED14E328ED8618E /* FlightStatusConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightStatusConfigView.swift; sourceTree = "<group>"; };
+		68A8ECC3EB37468D9F6A02D2 /* AutomationDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailView.swift; sourceTree = "<group>"; };
+		B73BAAC54782447083BD7FAB /* AutomationDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailSheet.swift; sourceTree = "<group>"; };		28334A7C46694CEFA846254F /* AutomationDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationDetailViewModel.swift; sourceTree = "<group>"; };		101F2E9F43EF4678B5D2AF71 /* MasonryGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MasonryGrid.swift; sourceTree = "<group>"; };
+		FD200001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		FD200002 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
+		FE200001 /* ActionComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionComponent.swift; sourceTree = "<group>"; };
+		FE200002 /* ActionAgentViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionAgentViewModel.swift; sourceTree = "<group>"; };
+		FE200003 /* ActionResultSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionResultSheet.swift; sourceTree = "<group>"; };
+		CEFFA939DE134B40BF331CCF /* ComponentRendererView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentRendererView.swift; sourceTree = "<group>"; };
+		FF41540940324E9398803C1C /* PriceChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceChartView.swift; sourceTree = "<group>"; };
+		307870F7F0D041BF9F9DF491 /* ImageCarouselView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCarouselView.swift; sourceTree = "<group>"; };
+		C6419353856F4116964DF209 /* ProgressGaugeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressGaugeView.swift; sourceTree = "<group>"; };
+		D3636F619C934AAA84B45342 /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
+
+
+
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F3000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1000100 /* Supabase in Frameworks */,
+				F1000200 /* MarkdownUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F4000001 = {
+			isa = PBXGroup;
+			children = (
+				F4000002 /* Airshot */,
+				F4000099 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F4000002 /* Airshot */ = {
+			isa = PBXGroup;
+			children = (
+				F2000001 /* AirshotApp.swift */,
+				F2000002 /* ContentView.swift */,
+				F2000025 /* Info.plist */,
+				F2000003 /* Assets.xcassets */,
+				F4000010 /* Theme */,
+				F4000020 /* Components */,
+				F4000030 /* Models */,
+				F4000040 /* Core */,
+				F4000050 /* Features */,
+			);
+			path = Airshot;
+			sourceTree = "<group>";
+		};
+		F4000010 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				F2000004 /* AppColors.swift */,
+				F2000005 /* AppTypography.swift */,
+				F2000006 /* AppSpacing.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		F4000020 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				F2000007 /* GlassCard.swift */,
+				F2000008 /* ShimmerView.swift */,
+				F2000009 /* CategoryBadge.swift */,
+				F2000010 /* ThinkingOrb.swift */,
+				F2000040 /* GlassModifiers.swift */,
+				F2000041 /* StorageImage.swift */,
+							60129BA0BDBD4AF99CB803DF /* DemoThumbnail.swift */,
+				FC200001 /* AutomationToastBanner.swift */,
+				101F2E9F43EF4678B5D2AF71 /* MasonryGrid.swift */,
+				CEFFA939DE134B40BF331CCF /* ComponentRendererView.swift */,
+				FF41540940324E9398803C1C /* PriceChartView.swift */,
+				307870F7F0D041BF9F9DF491 /* ImageCarouselView.swift */,
+				C6419353856F4116964DF209 /* ProgressGaugeView.swift */,
+				D3636F619C934AAA84B45342 /* TimelineView.swift */,
+);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		F4000030 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F2000011 /* Screenshot.swift */,
+				F2000012 /* Automation.swift */,
+				F2000013 /* Collection.swift */,
+				F2000014 /* ChatMessage.swift */,
+				FE200001 /* ActionComponent.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		F4000040 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				FB200001 /* AutomationConfigBuilder.swift */,
+				FF200001 /* CalendarService.swift */,
+				F2000015 /* Config.swift */,
+				FF200002 /* ContactsService.swift */,
+				F20000B1 /* DemoDataProvider.swift */,
+				F2000016 /* SupabaseManager.swift */,
+				F2000017 /* ScreenshotMonitor.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		F4000050 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				F4000051 /* Feed */,
+				F4000052 /* Detail */,
+				F4000053 /* Automations */,
+				F4000054 /* Collections */,
+				F4000055 /* Ask */,
+				F4000056 /* Auth */,
+				F4000057 /* Onboarding */,
+				FD400001 /* Settings */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		FD400001 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				FD200001 /* SettingsView.swift */,
+				FD200002 /* SettingsViewModel.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		F4000051 /* Feed */ = {
+			isa = PBXGroup;
+			children = (
+				F2000018 /* FeedView.swift */,
+				F2000019 /* FeedViewModel.swift */,
+				F2000020 /* FilterChips.swift */,
+				F2000021 /* ScreenshotCard.swift */,
+			);
+			path = Feed;
+			sourceTree = "<group>";
+		};
+		F4000052 /* Detail */ = {
+			isa = PBXGroup;
+			children = (
+				F2000022 /* DetailSheet.swift */,
+				F2000023 /* ActionRow.swift */,
+				F2000024 /* ExtractedDataView.swift */,
+				FE200002 /* ActionAgentViewModel.swift */,
+				FE200003 /* ActionResultSheet.swift */,
+			);
+			path = Detail;
+			sourceTree = "<group>";
+		};
+		F4000053 /* Automations */ = {
+			isa = PBXGroup;
+			children = (
+				F2000030 /* AutomationsView.swift */,
+				F2000031 /* AutomationsViewModel.swift */,
+				a4e72705341e4ed0b6b4df1c /* ConfigurationEditors */,
+				68A8ECC3EB37468D9F6A02D2 /* AutomationDetailView.swift */,
+				B73BAAC54782447083BD7FAB /* AutomationDetailSheet.swift */,
+				28334A7C46694CEFA846254F /* AutomationDetailViewModel.swift */,
+			);
+			path = Automations;
+			sourceTree = "<group>";
+		};
+		a4e72705341e4ed0b6b4df1c /* ConfigurationEditors */ = {
+			isa = PBXGroup;
+			children = (
+				329c787b6c4345119afd6bf2 /* PriceWatchConfigView.swift */,
+				430d898c7d5456220bgf7cg3 /* RestockConfigView.swift */,
+				00A041B4BED14E328ED8618E /* FlightStatusConfigView.swift */,
+			);
+			path = ConfigurationEditors;
+			sourceTree = "<group>";
+		};
+		F4000054 /* Collections */ = {
+			isa = PBXGroup;
+			children = (
+				F2000032 /* CollectionsView.swift */,
+				F2000033 /* CollectionsViewModel.swift */,
+				FA100001 /* WeeklyDigestCard.swift */,
+				FA100002 /* AISuggestionCard.swift */,
+				FA100003 /* CollectionInsightCard.swift */,
+				FA100004 /* WeeklyDigestSheet.swift */,
+				FA100005 /* CollectionDetailView.swift */,
+			);
+			path = Collections;
+			sourceTree = "<group>";
+		};
+		F4000055 /* Ask */ = {
+			isa = PBXGroup;
+			children = (
+				F2000034 /* AskView.swift */,
+				F2000035 /* AskViewModel.swift */,
+			);
+			path = Ask;
+			sourceTree = "<group>";
+		};
+		F4000056 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				F2000036 /* AuthView.swift */,
+				F2000037 /* AuthViewModel.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		F4000057 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				F2000050 /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		F4000099 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F2000099 /* Airshot.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F6000001 /* Airshot */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F8000001 /* Build configuration list for PBXNativeTarget "Airshot" */;
+			buildPhases = (
+				F7000001 /* Sources */,
+				F3000001 /* Frameworks */,
+				F7000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Airshot;
+			packageProductDependencies = (
+				F5000100 /* Supabase */,
+				F5000200 /* MarkdownUI */,
+			);
+			productName = Airshot;
+			productReference = F2000099 /* Airshot.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F9000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					F6000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = F8000002 /* Build configuration list for PBXProject "Airshot" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F4000001;
+			packageReferences = (
+				F5000001 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				F5000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+			);
+			productRefGroup = F4000099 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F6000001 /* Airshot */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F7000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1000003 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F7000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1000001 /* AirshotApp.swift in Sources */,
+				F1000002 /* ContentView.swift in Sources */,
+				F1000004 /* AppColors.swift in Sources */,
+				F1000005 /* AppTypography.swift in Sources */,
+				F1000006 /* AppSpacing.swift in Sources */,
+				F1000007 /* GlassCard.swift in Sources */,
+				F1000008 /* ShimmerView.swift in Sources */,
+				F1000009 /* CategoryBadge.swift in Sources */,
+				F1000010 /* ThinkingOrb.swift in Sources */,
+				F1000011 /* Screenshot.swift in Sources */,
+				F1000012 /* Automation.swift in Sources */,
+				F1000013 /* Collection.swift in Sources */,
+				F1000014 /* ChatMessage.swift in Sources */,
+				F1000015 /* Config.swift in Sources */,
+				F10000B1 /* DemoDataProvider.swift in Sources */,
+				F1000016 /* SupabaseManager.swift in Sources */,
+				F1000017 /* ScreenshotMonitor.swift in Sources */,
+				F1000018 /* FeedView.swift in Sources */,
+				F1000019 /* FeedViewModel.swift in Sources */,
+				F1000020 /* FilterChips.swift in Sources */,
+				F1000021 /* ScreenshotCard.swift in Sources */,
+				F1000022 /* DetailSheet.swift in Sources */,
+				F1000023 /* ActionRow.swift in Sources */,
+				F1000024 /* ExtractedDataView.swift in Sources */,
+				F1000030 /* AutomationsView.swift in Sources */,
+				F1000031 /* AutomationsViewModel.swift in Sources */,
+				F1000032 /* CollectionsView.swift in Sources */,
+				F1000033 /* CollectionsViewModel.swift in Sources */,
+				F1000034 /* AskView.swift in Sources */,
+				F1000035 /* AskViewModel.swift in Sources */,
+				F1000036 /* AuthView.swift in Sources */,
+				F1000037 /* AuthViewModel.swift in Sources */,
+				F1000040 /* GlassModifiers.swift in Sources */,
+				F1000041 /* StorageImage.swift in Sources */,
+				F1000050 /* OnboardingView.swift in Sources */,
+							F4E32738EB454E49AA6B8C71 /* DemoDataProvider.swift in Sources */,
+				36B89C06E66541A28B0BBC9D /* DemoThumbnail.swift in Sources */,
+				FA000001 /* WeeklyDigestCard.swift in Sources */,
+				FA000002 /* AISuggestionCard.swift in Sources */,
+				FA000003 /* CollectionInsightCard.swift in Sources */,
+				FA000004 /* WeeklyDigestSheet.swift in Sources */,
+				FA000005 /* CollectionDetailView.swift in Sources */,
+				FB100001 /* AutomationConfigBuilder.swift in Sources */,
+				FF100001 /* CalendarService.swift in Sources */,
+				FF100002 /* ContactsService.swift in Sources */,
+				FC100001 /* AutomationToastBanner.swift in Sources */,
+				0ba8e70c483e4fa7b7e5886c /* PriceWatchConfigView.swift in Sources */,
+				1ca9e80d594f5gb8c8f6997d /* RestockConfigView.swift in Sources */,
+				5E36C2C3B5AA4886B96A0976 /* FlightStatusConfigView.swift in Sources */,
+				D71DB18A19834616B4FEADB0 /* AutomationDetailView.swift in Sources */,
+				C428105770D8494982587A90 /* AutomationDetailSheet.swift in Sources */,
+				1F9B4A2C95CD44159DEC642F /* AutomationDetailViewModel.swift in Sources */,
+				77813853C3C04DBABF727388 /* MasonryGrid.swift in Sources */,
+				FD100001 /* SettingsView.swift in Sources */,
+				FD100002 /* SettingsViewModel.swift in Sources */,
+				FE100001 /* ActionComponent.swift in Sources */,
+				FE100002 /* ActionAgentViewModel.swift in Sources */,
+				FE100003 /* ActionResultSheet.swift in Sources */,
+				A2221883000744909564333E /* ComponentRendererView.swift in Sources */,
+				4B875C8407164302952603D4 /* PriceChartView.swift in Sources */,
+				7A004514B63B4DF498858388 /* ImageCarouselView.swift in Sources */,
+				FE48195DCB444133B7CE7828 /* ProgressGaugeView.swift in Sources */,
+				AEB7627252B944FAA26C5828 /* TimelineView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		FB000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		FB000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		FB000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BY646QLP97;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Airshot/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Airshot;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.catalinlupuleti.airshot;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FB000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BY646QLP97;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Airshot/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Airshot;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.catalinlupuleti.airshot;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F8000001 /* Build configuration list for PBXNativeTarget "Airshot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FB000003 /* Debug */,
+				FB000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F8000002 /* Build configuration list for PBXProject "Airshot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FB000001 /* Debug */,
+				FB000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F5000001 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		F5000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F5000100 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F5000001 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+		F5000200 /* MarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F5000002 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
+			productName = MarkdownUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F9000001 /* Project object */;
+}
