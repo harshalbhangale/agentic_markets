@@ -57,8 +57,10 @@ struct AutomationsView: View {
             .navigationTitle("Automations")
         }
         .task {
+            // Initial load, then poll every 20s. SwiftUI cancels this task on disappear,
+            // which stops the polling loop.
             await viewModel.loadAutomations()
-            await viewModel.subscribeToChanges()
+            await viewModel.pollWhileVisible()
         }
     }
 

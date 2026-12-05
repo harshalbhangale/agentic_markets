@@ -1,19 +1,18 @@
 import Foundation
-import Supabase
 
 struct AutomationCheck: Codable, Identifiable {
     let id: UUID
-    let automationId: UUID
+    /// Not returned by GET /v1/automations/{id}/checks; kept optional.
+    let automationId: UUID?
     let result: [String: AnyCodable]
     let triggered: Bool
     let checkedAt: Date
 
-    enum CodingKeys: String, CodingKey {
-        case id
-        case automationId = "automation_id"
-        case result, triggered
-        case checkedAt = "checked_at"
-    }
+    // No explicit CodingKeys: BackendClient's decoder converts snake_case keys (checked_at, ...).
+}
+
+struct AutomationChecksResponse: Decodable {
+    let checks: [AutomationCheck]
 }
 
 @MainActor
@@ -31,15 +30,11 @@ final class AutomationDetailViewModel: ObservableObject {
     func loadChecks() async {
         isLoadingChecks = true
         do {
-            let response: [AutomationCheck] = try await SupabaseManager.shared.client
-                .from("automation_checks")
-                .select()
-                .eq("automation_id", value: automation.id)
-                .order("checked_at", ascending: false)
-                .limit(30)
-                .execute()
-                .value
-            checks = response
+            let response = try await BackendClient.shared.send(
+                "GET", "/v1/automations/\(automation.id.uuidString)/checks",
+                as: AutomationChecksResponse.self
+            )
+            checks = Array(response.checks.sorted { $0.checkedAt > $1.checkedAt }.prefix(30))
         } catch {
             // Non-critical — just show empty timeline
             checks = []
@@ -73,25 +68,11 @@ final class AutomationDetailViewModel: ObservableObject {
         errorMessage = nil
 
         do {
-            try await SupabaseManager.shared.client
-                .from("automations")
-                .update(["config": config])
-                .eq("id", value: automation.id)
-                .execute()
-
-            automation = Automation(
-                id: automation.id,
-                userId: automation.userId,
-                screenshotId: automation.screenshotId,
-                type: automation.type,
-                status: automation.status,
-                config: config,
-                lastCheckedAt: automation.lastCheckedAt,
-                triggeredAt: automation.triggeredAt,
-                triggerData: automation.triggerData,
-                expiresAt: automation.expiresAt,
-                createdAt: automation.createdAt
+            try await BackendClient.shared.sendVoid(
+                "PATCH", "/v1/automations/\(automation.id.uuidString)",
+                body: AutomationPatch(config: config)
             )
+            automation.config = config
             isLoading = false
             return true
         } catch {
@@ -107,25 +88,11 @@ final class AutomationDetailViewModel: ObservableObject {
         errorMessage = nil
 
         do {
-            try await SupabaseManager.shared.client
-                .from("automations")
-                .update(["status": newStatus])
-                .eq("id", value: automation.id)
-                .execute()
-
-            automation = Automation(
-                id: automation.id,
-                userId: automation.userId,
-                screenshotId: automation.screenshotId,
-                type: automation.type,
-                status: newStatus,
-                config: automation.config,
-                lastCheckedAt: automation.lastCheckedAt,
-                triggeredAt: automation.triggeredAt,
-                triggerData: automation.triggerData,
-                expiresAt: automation.expiresAt,
-                createdAt: automation.createdAt
+            try await BackendClient.shared.sendVoid(
+                "PATCH", "/v1/automations/\(automation.id.uuidString)",
+                body: AutomationPatch(status: newStatus)
             )
+            automation.status = newStatus
         } catch {
             errorMessage = "Failed to update status: \(error.localizedDescription)"
         }
@@ -137,12 +104,10 @@ final class AutomationDetailViewModel: ObservableObject {
         errorMessage = nil
 
         do {
-            try await SupabaseManager.shared.client
-                .from("automations")
-                .delete()
-                .eq("id", value: automation.id)
-                .execute()
-
+            // The backend contract does not list DELETE; this assumes the endpoint exists.
+            try await BackendClient.shared.sendVoid(
+                "DELETE", "/v1/automations/\(automation.id.uuidString)"
+            )
             isLoading = false
             return true
         } catch {

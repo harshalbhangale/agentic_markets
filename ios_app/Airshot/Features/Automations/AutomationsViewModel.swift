@@ -1,5 +1,4 @@
 import Foundation
-import Supabase
 import UserNotifications
 
 @MainActor
@@ -9,57 +8,39 @@ final class AutomationsViewModel: ObservableObject {
     @Published var latestTrigger: Automation? = nil
     @Published var unreadTriggerCount: Int = 0
 
-    private var realtimeChannel: RealtimeChannelV2?
     private var previousTriggeredIds: Set<UUID> = []
+
+    /// How often the list is re-fetched while the automations screen is visible.
+    private static let pollInterval: UInt64 = 20_000_000_000 // 20 seconds, in nanoseconds
 
     func loadAutomations() async {
         isLoading = true
+        defer { isLoading = false }
 
         do {
-            let userId = try await SupabaseManager.shared.client.auth.session.user.id
-            automations = try await SupabaseManager.shared.client
-                .from("automations")
-                .select()
-                .eq("user_id", value: userId)
-                .order("created_at", ascending: false)
-                .execute()
-                .value
+            let response = try await BackendClient.shared.send(
+                "GET", "/v1/automations", as: AutomationsResponse.self
+            )
+            automations = response.automations
 
             unreadTriggerCount = automations.filter { $0.status == "triggered" }.count
             previousTriggeredIds = Set(automations.filter { $0.status == "triggered" }.map { $0.id })
         } catch {
             print("Error loading automations: \(error)")
         }
-        isLoading = false
     }
 
-    func subscribeToChanges() async {
-        do {
-            let userId = try await SupabaseManager.shared.client.auth.session.user.id
-
-            let channel = SupabaseManager.shared.client.realtimeV2.channel("automation-triggers")
-            let updates = channel.postgresChange(
-                UpdateAction.self,
-                schema: "public",
-                table: "automations",
-                filter: "user_id=eq.\(userId)"
-            )
-
-            await channel.subscribe()
-            self.realtimeChannel = channel
-
-            for await _ in updates {
-                await handleRealtimeUpdate()
+    /// Re-fetches the list every `pollInterval` until the calling task is cancelled.
+    /// Call from `.task { }` on the view: SwiftUI cancels that task on disappear.
+    func pollWhileVisible() async {
+        while !Task.isCancelled {
+            do {
+                try await Task.sleep(nanoseconds: Self.pollInterval)
+            } catch {
+                break // cancelled
             }
-        } catch {
-            print("Realtime subscription error: \(error)")
-        }
-    }
-
-    func unsubscribe() async {
-        if let channel = realtimeChannel {
-            await SupabaseManager.shared.client.realtimeV2.removeChannel(channel)
-            realtimeChannel = nil
+            if Task.isCancelled { break }
+            await handleRefresh()
         }
     }
 
@@ -70,11 +51,10 @@ final class AutomationsViewModel: ObservableObject {
     func toggleAutomation(_ automation: Automation) async {
         let newStatus = automation.status == "active" ? "paused" : "active"
         do {
-            try await SupabaseManager.shared.client
-                .from("automations")
-                .update(["status": newStatus])
-                .eq("id", value: automation.id)
-                .execute()
+            try await BackendClient.shared.sendVoid(
+                "PATCH", "/v1/automations/\(automation.id.uuidString)",
+                body: AutomationPatch(status: newStatus)
+            )
             if let idx = automations.firstIndex(where: { $0.id == automation.id }) {
                 automations[idx].status = newStatus
             }
@@ -85,11 +65,10 @@ final class AutomationsViewModel: ObservableObject {
 
     func dismissAutomation(_ automation: Automation) async {
         do {
-            try await SupabaseManager.shared.client
-                .from("automations")
-                .update(["status": "completed"])
-                .eq("id", value: automation.id)
-                .execute()
+            try await BackendClient.shared.sendVoid(
+                "PATCH", "/v1/automations/\(automation.id.uuidString)",
+                body: AutomationPatch(status: "completed")
+            )
             if let idx = automations.firstIndex(where: { $0.id == automation.id }) {
                 automations[idx].status = "completed"
             }
@@ -106,13 +85,13 @@ final class AutomationsViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Realtime Handling
+    // MARK: - Trigger Detection
 
-    private func handleRealtimeUpdate() async {
+    /// Reloads the list and posts a notification for any automation that newly reached "triggered".
+    private func handleRefresh() async {
         // Capture previous triggered IDs before reload
         let oldTriggeredIds = previousTriggeredIds
 
-        // Reload automations to get updated data
         await loadAutomations()
 
         // Find newly triggered automations by comparing sets
