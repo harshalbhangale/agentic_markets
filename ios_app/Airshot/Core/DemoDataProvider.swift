@@ -3,7 +3,7 @@ import Foundation
 final class DemoDataProvider {
     static let shared = DemoDataProvider()
     
-    private let demoUserId = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    private let demoUserId = "00000000-0000-0000-0000-000000000001"
     
     // MARK: - Screenshots
     

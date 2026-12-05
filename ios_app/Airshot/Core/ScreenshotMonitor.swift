@@ -118,7 +118,7 @@ final class ScreenshotMonitor: NSObject, ObservableObject {
                     processedAssetIds = ids
                 }
                 
-                // Brief pause between uploads to avoid overwhelming the edge function
+                // Brief pause between uploads to avoid overwhelming the backend
                 if index < unprocessedAssets.count - 1 {
                     try? await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
                 }
@@ -156,31 +156,43 @@ final class ScreenshotMonitor: NSObject, ObservableObject {
             throw NSError(domain: "ScreenshotMonitor", code: -2, userInfo: [NSLocalizedDescriptionKey: "Failed to compress image"])
         }
 
-        let userId = try await SupabaseManager.shared.client.auth.session.user.id
-        let fileName = "\(userId.uuidString.lowercased())/\(UUID().uuidString.lowercased()).jpg"
-
-        try await SupabaseManager.shared.client.storage
-            .from("screenshots")
-            .upload(fileName, data: imageData, options: .init(contentType: "image/jpeg"))
-
-        struct ProcessRequest: Encodable {
-            let imagePath: String
+        // 1. Reserve an upload slot and get a presigned S3 PUT URL.
+        struct CreateUploadRequest: Encodable {
             let sourceApp: String?
 
             enum CodingKeys: String, CodingKey {
-                case imagePath = "image_path"
                 case sourceApp = "source_app"
             }
         }
 
-        try await SupabaseManager.shared.client.functions
-            .invoke(
-                "process-screenshot",
-                options: .init(body: ProcessRequest(
-                    imagePath: fileName,
-                    sourceApp: nil
-                ))
-            )
+        struct UploadResponse: Decodable {
+            let id: String
+            let uploadUrl: String
+        }
+
+        let upload: UploadResponse = try await BackendClient.shared.send(
+            "POST",
+            "/v1/screenshots/uploads",
+            body: CreateUploadRequest(sourceApp: nil),
+            as: UploadResponse.self
+        )
+
+        // 2. PUT the JPEG straight to S3. No bearer token here: the URL is presigned.
+        guard let putURL = URL(string: upload.uploadUrl) else {
+            throw NSError(domain: "ScreenshotMonitor", code: -3, userInfo: [NSLocalizedDescriptionKey: "Invalid upload URL"])
+        }
+        var putRequest = URLRequest(url: putURL)
+        putRequest.httpMethod = "PUT"
+        putRequest.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+        putRequest.timeoutInterval = 120
+        let (putData, putResponse) = try await URLSession.shared.upload(for: putRequest, from: imageData)
+        try BackendClient.check(putResponse, putData)
+
+        // 3. Run analysis. This is synchronous on the backend and can take 30-120s.
+        var processRequest = try await BackendClient.shared.authorizedRequest("POST", "/v1/screenshots/\(upload.id)/process")
+        processRequest.timeoutInterval = 180
+        let (processData, processResponse) = try await URLSession.shared.data(for: processRequest)
+        try BackendClient.check(processResponse, processData)
     }
     
     /// Reset processed IDs — useful for re-processing all screenshots

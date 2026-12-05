@@ -21,7 +21,7 @@ struct DetailSheet: View {
     }
 
     private var isDemoImage: Bool {
-        screenshot.imagePath.hasPrefix("demo://")
+        screenshot.imagePath?.hasPrefix("demo://") ?? false
     }
 
     var body: some View {
@@ -39,11 +39,11 @@ struct DetailSheet: View {
 
                 // Screenshot image
                 if isDemoImage {
-                    DemoThumbnail(path: screenshot.imagePath)
+                    DemoThumbnail(path: screenshot.imagePath ?? "")
                         .frame(height: 240)
                         .clipShape(RoundedRectangle(cornerRadius: AppSpacing.smallCornerRadius))
                 } else {
-                    StorageImage(path: screenshot.imagePath, contentMode: .fit) {
+                    StorageImage(screenshotId: screenshot.id.uuidString, contentMode: .fit) {
                         Rectangle()
                             .fill(.ultraThinMaterial)
                             .aspectRatio(9.0/16.0, contentMode: ContentMode.fit)
@@ -320,12 +320,15 @@ struct DetailSheet: View {
         return nil
     }
 
-    private struct AutomationInsert: Encodable {
-        let user_id: String
-        let screenshot_id: String
+    private struct AutomationCreateRequest: Encodable {
+        let screenshotId: String
         let type: String
-        let status: String
         let config: [String: AnyCodable]
+
+        enum CodingKeys: String, CodingKey {
+            case screenshotId = "screenshot_id"
+            case type, config
+        }
     }
 
     private func createAutomation(type: String) {
@@ -339,34 +342,28 @@ struct DetailSheet: View {
         // No duplicate, create new automation
         Task {
             do {
-                let userId = try await SupabaseManager.shared.client.auth.session.user.id
                 let config = AutomationConfigBuilder.build(
                     type: type,
                     extractedData: screenshot.extractedData,
                     screenshot: screenshot
                 )
-                let row = AutomationInsert(
-                    user_id: userId.uuidString,
-                    screenshot_id: screenshot.id.uuidString,
+                let request = AutomationCreateRequest(
+                    screenshotId: screenshot.id.uuidString,
                     type: type,
-                    status: "active",
                     config: config
                 )
 
-                // Insert and get the created automation
-                let response: Automation = try await SupabaseManager.shared.client
-                    .from("automations")
-                    .insert(row)
-                    .select()
-                    .single()
-                    .execute()
-                    .value
+                // The backend sets user_id and status ("active") itself.
+                try await BackendClient.shared.sendVoid("POST", "/v1/automations", body: request)
 
                 // Refresh the view model to include the new automation
                 await automationsViewModel.loadAutomations()
 
-                // Show detail sheet with new automation
-                createdAutomation = response
+                // Show detail sheet with the new automation
+                guard let created = automationsViewModel.checkForDuplicate(type: type, screenshotId: screenshot.id) else {
+                    throw BackendClient.BackendError.http(500, "Automation was created but could not be loaded")
+                }
+                createdAutomation = created
                 showAutomationDetailSheet = true
 
             } catch {
