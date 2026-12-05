@@ -1,0 +1,6 @@
+import Foundation
+
+enum Config {
+    static let supabaseURL = URL(string: "https://YOUR_PROJECT.supabase.co")!
+    static let supabaseAnonKey = "YOUR_SUPABASE_ANON_KEY"
+}

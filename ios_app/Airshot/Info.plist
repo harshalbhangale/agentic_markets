@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Airshot needs access to your photo library to detect and analyze new screenshots.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Airshot needs access to save processed screenshots.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.airshot.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>airshot</string>
+			</array>
+		</dict>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>processing</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.airshot.screenshot-check</string>
+	</array>
+</dict>
+</plist>
