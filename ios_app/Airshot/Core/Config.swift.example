@@ -1,6 +1,8 @@
 import Foundation
 
+// Copy to Config.swift and fill in. Config.swift is for local values only.
 enum Config {
-    static let supabaseURL = URL(string: "https://YOUR_PROJECT.supabase.co")!
-    static let supabaseAnonKey = "YOUR_SUPABASE_ANON_KEY"
+    static let backendURL = URL(string: "https://YOUR_BACKEND_HOST")!
+    static let privyAppId = "YOUR_PRIVY_APP_ID"
+    static let privyClientId = "YOUR_PRIVY_APP_CLIENT_ID"
 }
