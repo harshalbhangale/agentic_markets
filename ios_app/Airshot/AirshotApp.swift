@@ -1,5 +1,4 @@
 import SwiftUI
-import Supabase
 import UserNotifications
 import BackgroundTasks
 
@@ -95,7 +94,7 @@ struct AirshotApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = true
-    @State private var isAuthenticated = false
+    @ObservedObject private var privy = PrivyManager.shared
     @State private var isCheckingAuth = true
 
     var body: some Scene {
@@ -109,28 +108,16 @@ struct AirshotApp: App {
                         ProgressView()
                             .tint(AppColors.accentPrimary)
                     }
-                } else if isAuthenticated {
+                } else if privy.isSignedIn {
                     ContentView()
                 } else {
                     AuthView()
                 }
             }
-            .onOpenURL { url in
-                SupabaseManager.shared.client.handle(url)
-            }
             .task {
                 UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
-                await checkAuth()
-                for await (event, _) in SupabaseManager.shared.client.auth.authStateChanges {
-                    switch event {
-                    case .signedIn:
-                        isAuthenticated = true
-                    case .signedOut:
-                        isAuthenticated = false
-                    default:
-                        break
-                    }
-                }
+                await PrivyManager.shared.restore()
+                isCheckingAuth = false
             }
             .onChange(of: scenePhase) { oldPhase, newPhase in
                 handleScenePhaseChange(from: oldPhase, to: newPhase)
@@ -156,15 +143,5 @@ struct AirshotApp: App {
         @unknown default:
             break
         }
-    }
-
-    private func checkAuth() async {
-        do {
-            _ = try await SupabaseManager.shared.client.auth.session
-            isAuthenticated = true
-        } catch {
-            isAuthenticated = false
-        }
-        isCheckingAuth = false
     }
 }

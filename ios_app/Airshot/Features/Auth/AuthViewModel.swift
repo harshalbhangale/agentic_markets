@@ -1,21 +1,27 @@
 import Foundation
-import Supabase
-import AuthenticationServices
 
+/// Email-code login through Privy. Step 1 sends a code to the email,
+/// step 2 verifies the 6-digit code the user enters.
 @MainActor
 final class AuthViewModel: ObservableObject {
+    enum Step {
+        case email
+        case code
+    }
+
     @Published var email = ""
-    @Published var password = ""
-    @Published var isSignUp = false
+    @Published var code = ""
+    @Published private(set) var step: Step = .email
+    @Published private(set) var sentEmail = ""
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    // MARK: - Email/Password Auth
+    // MARK: - Step 1: send code
 
-    func signIn() async {
+    func sendCode() async {
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedEmail.isEmpty, !password.isEmpty else {
-            errorMessage = "Please enter email and password"
+        guard isValidEmail(trimmedEmail) else {
+            errorMessage = "Please enter a valid email address."
             return
         }
 
@@ -23,17 +29,10 @@ final class AuthViewModel: ObservableObject {
         errorMessage = nil
 
         do {
-            if isSignUp {
-                try await SupabaseManager.shared.client.auth.signUp(
-                    email: trimmedEmail,
-                    password: password
-                )
-            } else {
-                try await SupabaseManager.shared.client.auth.signIn(
-                    email: trimmedEmail,
-                    password: password
-                )
-            }
+            try await PrivyManager.shared.sendEmailCode(to: trimmedEmail)
+            sentEmail = trimmedEmail
+            code = ""
+            step = .code
         } catch {
             errorMessage = friendlyError(error)
         }
@@ -41,17 +40,20 @@ final class AuthViewModel: ObservableObject {
         isLoading = false
     }
 
-    // MARK: - Apple Sign In
+    // MARK: - Step 2: verify code
 
-    func signInWithApple() async {
+    func verifyCode() async {
+        let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmedCode.count == 6, trimmedCode.allSatisfy({ $0.isASCII && $0.isNumber }) else {
+            errorMessage = "Enter the 6-digit code from your email."
+            return
+        }
+
         isLoading = true
         errorMessage = nil
 
         do {
-            try await SupabaseManager.shared.client.auth.signInWithOAuth(
-                provider: .apple,
-                redirectTo: URL(string: "airshot://auth-callback")
-            )
+            try await PrivyManager.shared.verifyEmailCode(trimmedCode, email: sentEmail)
         } catch {
             errorMessage = friendlyError(error)
         }
@@ -59,40 +61,31 @@ final class AuthViewModel: ObservableObject {
         isLoading = false
     }
 
-    // MARK: - Google Sign In
-
-    func signInWithGoogle() async {
-        isLoading = true
+    /// Returns to step 1 so the user can enter a different email.
+    func changeEmail() {
+        code = ""
         errorMessage = nil
-
-        do {
-            try await SupabaseManager.shared.client.auth.signInWithOAuth(
-                provider: .google,
-                redirectTo: URL(string: "airshot://auth-callback")
-            )
-        } catch {
-            errorMessage = friendlyError(error)
-        }
-
-        isLoading = false
+        step = .email
     }
 
     // MARK: - Helpers
 
-    private func friendlyError(_ error: Error) -> String {
+    private func isValidEmail(_ value: String) -> Bool {
+        let parts = value.split(separator: "@")
+        return parts.count == 2 && !parts[0].isEmpty && parts[1].contains(".")
+    }
+
+    /// Returns nil when there is no message to show (user cancelled).
+    private func friendlyError(_ error: Error) -> String? {
         let message = error.localizedDescription.lowercased()
-        if message.contains("rate limit") || message.contains("429") {
+        if message.contains("cancel") {
+            return nil
+        } else if message.contains("rate limit") || message.contains("too many") || message.contains("429") {
             return "Too many attempts. Please wait a moment."
+        } else if message.contains("expired") || (message.contains("invalid") && message.contains("code")) {
+            return "That code is incorrect or has expired. Request a new one."
         } else if message.contains("invalid") && message.contains("email") {
             return "Please enter a valid email address."
-        } else if message.contains("invalid login") || message.contains("credentials") {
-            return "Incorrect email or password."
-        } else if message.contains("already registered") || message.contains("already exists") {
-            return "An account with this email already exists."
-        } else if message.contains("weak password") || message.contains("password") {
-            return "Password must be at least 6 characters."
-        } else if message.contains("cancelled") || message.contains("canceled") {
-            return nil ?? ""  // User cancelled — no error to show
         }
         return "Something went wrong. Please try again."
     }
