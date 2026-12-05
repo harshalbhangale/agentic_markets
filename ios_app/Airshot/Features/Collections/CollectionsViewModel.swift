@@ -1,5 +1,5 @@
 import Foundation
-import Supabase
+import Combine
 
 @MainActor
 final class CollectionsViewModel: ObservableObject {
@@ -16,38 +16,21 @@ final class CollectionsViewModel: ObservableObject {
         isLoading = true
 
         do {
-            let userId = try await SupabaseManager.shared.client.auth.session.user.id
-
             // Load collections
-            collections = try await SupabaseManager.shared.client
-                .from("collections")
-                .select()
-                .eq("user_id", value: userId)
-                .order("created_at", ascending: false)
-                .execute()
-                .value
+            let collectionResponse = try await BackendClient.shared.send(
+                "GET", "/v1/collections",
+                as: CollectionListResponse.self
+            )
+            collections = collectionResponse.collections.map { $0.toScreenshotCollection() }
 
-            // Load all processed screenshots for thumbnail mosaics and item counts
-            let response = try await SupabaseManager.shared.client
-                .from("screenshots")
-                .select("id, user_id, image_path, source_app, captured_at, processed_at, status, category, title, summary, extracted_data, source_url, created_at")
-                .eq("user_id", value: userId)
-                .eq("status", value: "done")
-                .order("created_at", ascending: false)
-                .execute()
-
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .custom { decoder in
-                let container = try decoder.singleValueContainer()
-                let dateString = try container.decode(String.self)
-                let fmt = ISO8601DateFormatter()
-                fmt.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-                if let date = fmt.date(from: dateString) { return date }
-                fmt.formatOptions = [.withInternetDateTime]
-                if let date = fmt.date(from: dateString) { return date }
-                return Date()
-            }
-            allScreenshots = try decoder.decode([Screenshot].self, from: response.data)
+            // Load processed screenshots for thumbnail mosaics and item counts
+            let screenshotResponse = try await BackendClient.shared.send(
+                "GET", "/v1/screenshots",
+                as: ScreenshotListResponse.self
+            )
+            allScreenshots = screenshotResponse.screenshots
+                .filter { $0.status == "done" }
+                .map { $0.toScreenshot() }
         } catch {
             print("Error loading collections: \(error)")
         }
@@ -117,72 +100,6 @@ final class CollectionsViewModel: ObservableObject {
         }
 
         digestHighlights = Array(highlights.prefix(3))
-
-        // Try LLM-powered upgrade via Edge Function
-        await generateLLMDigest(screenshots: screenshotsForDigest)
-    }
-
-    // MARK: - LLM Digest via Edge Function
-
-    private func generateLLMDigest(screenshots: [Screenshot]) async {
-        do {
-            var screenshotSummaries: [[String: String]] = []
-            for s in screenshots.prefix(20) {
-                var entry: [String: String] = [:]
-                entry["title"] = s.title ?? "Untitled"
-                entry["category"] = s.category ?? "other"
-                if let data = s.extractedData {
-                    if let price = data["price"]?.stringValue { entry["price"] = price }
-                    if let retailer = data["retailer"]?.stringValue { entry["retailer"] = retailer }
-                    if let topic = data["topic"]?.stringValue { entry["topic"] = topic }
-                    if let date = data["date"]?.stringValue { entry["date"] = date }
-                }
-                screenshotSummaries.append(entry)
-            }
-
-            struct DigestRequest: Encodable {
-                let screenshots: [[String: String]]
-                let type: String
-            }
-
-            struct DigestResponse: Decodable {
-                let summary: String?
-                let highlights: [String]?
-                let suggestion_name: String?
-                let suggestion_reason: String?
-            }
-
-            let response: DigestResponse = try await SupabaseManager.shared.client.functions
-                .invoke(
-                    "generate-collection-digest",
-                    options: .init(body: DigestRequest(
-                        screenshots: screenshotSummaries,
-                        type: "weekly_digest"
-                    ))
-                )
-
-            if let summary = response.summary, !summary.isEmpty {
-                digestSummary = summary
-            }
-
-            if let hlTexts = response.highlights, !hlTexts.isEmpty {
-                digestHighlights = hlTexts.prefix(4).map { text in
-                    DemoDataProvider.DigestHighlight(icon: "sparkles", text: text)
-                }
-            }
-
-            if let sugName = response.suggestion_name, let sugReason = response.suggestion_reason {
-                aiSuggestion = DemoDataProvider.AISuggestion(
-                    name: sugName,
-                    reason: sugReason,
-                    categories: [],
-                    screenshotIds: []
-                )
-            }
-        } catch {
-            // Edge function not deployed yet — local digest is already showing
-            print("LLM digest not available: \(error)")
-        }
     }
 
     // MARK: - Accept Suggestion
@@ -190,7 +107,7 @@ final class CollectionsViewModel: ObservableObject {
     func acceptSuggestion(_ suggestion: DemoDataProvider.AISuggestion) {
         let newCollection = ScreenshotCollection(
             id: UUID(),
-            userId: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
+            userId: "00000000-0000-0000-0000-000000000001",
             name: suggestion.name,
             type: "ai_suggested",
             category: suggestion.categories.first,
@@ -226,5 +143,73 @@ final class CollectionsViewModel: ObservableObject {
         case "receipt", "finance": return "receipts"
         default: return "items"
         }
+    }
+}
+
+// MARK: - Backend payloads
+
+private struct CollectionListResponse: Decodable {
+    let collections: [CollectionListItem]
+}
+
+/// One row from GET /v1/collections.
+private struct CollectionListItem: Decodable {
+    let id: UUID
+    let name: String
+    let type: String?
+    let category: String?
+    let icon: String?
+    let createdAt: Date?
+    let itemCount: Int?
+
+    func toScreenshotCollection() -> ScreenshotCollection {
+        ScreenshotCollection(
+            id: id,
+            // ScreenshotCollection still requires a UUID owner; the list does not return one and nothing reads it here.
+            userId: collectionPlaceholderUserId,
+            name: name,
+            type: type ?? "custom",
+            category: category,
+            icon: icon,
+            createdAt: createdAt ?? Date(),
+            itemCount: itemCount
+        )
+    }
+}
+
+private let collectionPlaceholderUserId = "00000000-0000-0000-0000-000000000000"
+
+private struct ScreenshotListResponse: Decodable {
+    let screenshots: [ScreenshotListItem]
+}
+
+/// One row from GET /v1/screenshots. The list omits user_id, image_path and extracted_data.
+private struct ScreenshotListItem: Decodable {
+    let id: UUID
+    let title: String?
+    let category: String?
+    let summary: String?
+    let sourceUrl: String?
+    let sourceApp: String?
+    let status: String
+    let capturedAt: Date?
+    let createdAt: Date?
+
+    func toScreenshot() -> Screenshot {
+        Screenshot(
+            id: id,
+            userId: nil,
+            imagePath: nil,
+            sourceApp: sourceApp,
+            capturedAt: capturedAt,
+            processedAt: nil,
+            status: status,
+            category: category,
+            title: title,
+            summary: summary,
+            extractedData: nil,
+            sourceUrl: sourceUrl,
+            createdAt: createdAt
+        )
     }
 }

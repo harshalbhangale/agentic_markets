@@ -1,5 +1,5 @@
 import Foundation
-import Supabase
+import SwiftUI
 
 @MainActor
 final class FeedViewModel: ObservableObject {
@@ -21,7 +21,9 @@ final class FeedViewModel: ObservableObject {
         let actionPrompt: String
     }
 
-    private var realtimeChannel: RealtimeChannelV2?
+    /// Polling loop that re-fetches the feed while the view is visible.
+    private var pollTask: Task<Void, Never>?
+    private static let pollInterval: UInt64 = 15_000_000_000  // 15 seconds
 
     /// Filtered screenshots based on selected category and search results
     var screenshots: [Screenshot] {
@@ -52,95 +54,59 @@ final class FeedViewModel: ObservableObject {
 
     func loadScreenshots() async {
         isLoading = true
-
-        do {
-            let userId = try await SupabaseManager.shared.client.auth.session.user.id
-
-            let query = SupabaseManager.shared.client
-                .from("screenshots")
-                .select("id, user_id, image_path, source_app, captured_at, processed_at, status, category, title, summary, extracted_data, source_url, created_at")
-                .eq("user_id", value: userId)
-
-            let response = try await query.order("created_at", ascending: false).execute()
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .custom { decoder in
-                let container = try decoder.singleValueContainer()
-                let dateString = try container.decode(String.self)
-                // Try multiple formatters for Supabase timestamps
-                let fmt1 = ISO8601DateFormatter()
-                fmt1.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-                if let date = fmt1.date(from: dateString) { return date }
-                let fmt2 = ISO8601DateFormatter()
-                fmt2.formatOptions = [.withInternetDateTime]
-                if let date = fmt2.date(from: dateString) { return date }
-                // Fallback: strip microseconds to milliseconds
-                let trimmed = dateString.replacingOccurrences(
-                    of: #"(\.\d{3})\d+"#, with: "$1", options: .regularExpression
-                )
-                if let date = fmt1.date(from: trimmed) { return date }
-                if let date = fmt2.date(from: trimmed) { return date }
-                return Date()
-            }
-            allScreenshots = try decoder.decode([Screenshot].self, from: response.data)
-        } catch {
-            print("Error loading screenshots: \(error)")
-        }
+        await refreshScreenshots()
         isLoading = false
     }
 
-    func subscribeToRealtime() async {
+    /// Fetches the feed from the backend and announces screenshots that finished processing.
+    private func refreshScreenshots() async {
         do {
-            let userId = try await SupabaseManager.shared.client.auth.session.user.id
-
-            let channel = SupabaseManager.shared.client.channel("screenshots")
-
-            let insertions = channel.postgresChange(
-                InsertAction.self,
-                schema: "public",
-                table: "screenshots",
-                filter: .eq("user_id", value: userId)
+            let response = try await BackendClient.shared.send(
+                "GET", "/v1/screenshots",
+                as: ScreenshotListResponse.self
             )
-
-            let updates = channel.postgresChange(
-                UpdateAction.self,
-                schema: "public",
-                table: "screenshots",
-                filter: .eq("user_id", value: userId)
+            let fresh = response.screenshots.map { $0.toScreenshot() }
+            let previousStatus = Dictionary(
+                allScreenshots.map { ($0.id, $0.status) },
+                uniquingKeysWith: { first, _ in first }
             )
-
-            self.realtimeChannel = channel
-            try await channel.subscribeWithError()
-
-            Task {
-                for await insertion in insertions {
-                    if let new: Screenshot = try? insertion.decodeRecord(as: Screenshot.self, decoder: .iso8601) {
-                        self.allScreenshots.insert(new, at: 0)
-                    }
-                }
-            }
-
-            for await update in updates {
-                if let updated: Screenshot = try? update.decodeRecord(as: Screenshot.self, decoder: .iso8601) {
-                    if let idx = self.allScreenshots.firstIndex(where: { $0.id == updated.id }) {
-                        let wasProcessing = self.allScreenshots[idx].status == "processing"
-                        self.allScreenshots[idx] = updated
-
-                        if wasProcessing && updated.status == "done" {
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                                self.quickActionScreenshot = updated
-                            }
-                            Task {
-                                try? await Task.sleep(nanoseconds: 8_000_000_000)
-                                if self.quickActionScreenshot?.id == updated.id {
-                                    withAnimation { self.quickActionScreenshot = nil }
-                                }
-                            }
-                        }
-                    }
-                }
+            allScreenshots = fresh
+            for shot in fresh where previousStatus[shot.id] == "processing" && shot.status == "done" {
+                announceCompleted(shot)
             }
         } catch {
-            print("Realtime error: \(error)")
+            print("Error loading screenshots: \(error)")
+        }
+    }
+
+    private func announceCompleted(_ shot: Screenshot) {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+            quickActionScreenshot = shot
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            if quickActionScreenshot?.id == shot.id {
+                withAnimation { quickActionScreenshot = nil }
+            }
+        }
+    }
+
+    /// Re-fetches the feed every 15 seconds while the caller's task is alive.
+    /// Cancelled when the calling task is cancelled (view disappears) or when `unsubscribe()` runs.
+    func subscribeToRealtime() async {
+        pollTask?.cancel()
+        let task = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: FeedViewModel.pollInterval)
+                guard !Task.isCancelled, let self else { return }
+                await self.refreshScreenshots()
+            }
+        }
+        pollTask = task
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
         }
     }
 
@@ -165,48 +131,23 @@ final class FeedViewModel: ObservableObject {
         }
 
         do {
-            // Delete the failed record and re-invoke the edge function
-            let userId = try await SupabaseManager.shared.client.auth.session.user.id
-            try await SupabaseManager.shared.client
-                .from("screenshots")
-                .delete()
-                .eq("id", value: screenshot.id)
-                .execute()
-
-            struct ProcessRequest: Encodable {
-                let imagePath: String
-                let sourceApp: String?
-                enum CodingKeys: String, CodingKey {
-                    case imagePath = "image_path"
-                    case sourceApp = "source_app"
-                }
-            }
-
-            try await SupabaseManager.shared.client.functions
-                .invoke(
-                    "process-screenshot",
-                    options: .init(body: ProcessRequest(
-                        imagePath: screenshot.imagePath,
-                        sourceApp: screenshot.sourceApp
-                    ))
-                )
-
-            // Reload to get the new record
-            await loadScreenshots()
+            // Re-run analysis on the existing record
+            try await BackendClient.shared.sendVoid(
+                "POST", "/v1/screenshots/\(screenshot.id.uuidString)/process"
+            )
         } catch {
             print("Retry failed: \(error)")
-            // Reload to show current state
-            await loadScreenshots()
         }
+        // Reload to show current state
+        await refreshScreenshots()
     }
 
     func deleteScreenshot(_ screenshot: Screenshot) async {
         do {
-            try await SupabaseManager.shared.client
-                .from("screenshots")
-                .delete()
-                .eq("id", value: screenshot.id)
-                .execute()
+            // NOTE: the backend does not expose DELETE /v1/screenshots/:id yet.
+            try await BackendClient.shared.sendVoid(
+                "DELETE", "/v1/screenshots/\(screenshot.id.uuidString)"
+            )
             allScreenshots.removeAll { $0.id == screenshot.id }
         } catch {
             print("Delete error: \(error)")
@@ -221,20 +162,12 @@ final class FeedViewModel: ObservableObject {
         }
         isSearching = true
         do {
-            let accessToken = try await SupabaseManager.shared.client.auth.session.accessToken
-            let url = Config.supabaseURL.appendingPathComponent("functions/v1/semantic-search")
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.setValue(Config.supabaseAnonKey, forHTTPHeaderField: "apikey")
-            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-            request.httpBody = try JSONSerialization.data(withJSONObject: ["query": query])
-
-            let (data, _) = try await URLSession.shared.data(for: request)
-            if let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let results = json["results"] as? [String] {
-                searchResults = results.compactMap { UUID(uuidString: $0) }
-            }
+            let response = try await BackendClient.shared.send(
+                "POST", "/v1/semantic-search",
+                body: SemanticSearchRequest(query: query),
+                as: SemanticSearchResponse.self
+            )
+            searchResults = response.results.compactMap { UUID(uuidString: $0) }
         } catch {
             print("Search error: \(error)")
         }
@@ -308,10 +241,54 @@ final class FeedViewModel: ObservableObject {
     }
 
     func unsubscribe() {
-        Task {
-            await realtimeChannel?.unsubscribe()
-        }
+        pollTask?.cancel()
+        pollTask = nil
     }
+}
+
+// MARK: - Backend payloads
+
+private struct ScreenshotListResponse: Decodable {
+    let screenshots: [ScreenshotListItem]
+}
+
+/// One row from GET /v1/screenshots. The list omits user_id, image_path and extracted_data.
+private struct ScreenshotListItem: Decodable {
+    let id: UUID
+    let title: String?
+    let category: String?
+    let summary: String?
+    let sourceUrl: String?
+    let sourceApp: String?
+    let status: String
+    let capturedAt: Date?
+    let createdAt: Date?
+
+    func toScreenshot() -> Screenshot {
+        Screenshot(
+            id: id,
+            userId: nil,
+            imagePath: nil,
+            sourceApp: sourceApp,
+            capturedAt: capturedAt,
+            processedAt: nil,
+            status: status,
+            category: category,
+            title: title,
+            summary: summary,
+            extractedData: nil,
+            sourceUrl: sourceUrl,
+            createdAt: createdAt
+        )
+    }
+}
+
+private struct SemanticSearchRequest: Encodable {
+    let query: String
+}
+
+private struct SemanticSearchResponse: Decodable {
+    let results: [String]
 }
 
 extension JSONDecoder {
