@@ -1,0 +1,23 @@
+Airshot/build/
+*.xcuserdata
+*.xcworkspace
+DerivedData/
+test-screenshots/
+.DS_Store
+
+# Secrets & local config
+.mcp.json
+Airshot/Airshot/Core/Config.swift
+.env
+.env.local
+*.pem
+
+# Supabase local state
+supabase/.temp/
+
+# Node
+node_modules/
+
+# Demo video large files
+demo-video/public/clips/*.mov
+demo-video/public/clips/*.mp4
